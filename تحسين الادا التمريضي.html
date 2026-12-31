@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحسين الأداء التمريضي | مستشفى أطفال مصر</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo for modern Arabic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js for Interactive Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        tealsoft: '#14b8a6'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Smooth transitions for tabs */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Print styles for easy PDF export */
+        @media print {
+            header, nav, footer, #print-btn-container {
+                display: none !important;
+            }
+            .tab-content {
+                display: block !important;
+                margin-bottom: 2rem;
+                page-break-inside: avoid;
+            }
+            body {
+                background-color: white !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-l from-medical-900 via-medical-800 to-teal-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="bg-white/20 p-3 rounded-xl backdrop-blur-sm">
+                        <i class="fa-solid fa-hospital-user text-2xl text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">تحسين الأداء التمريضي في مستشفى أطفال مصر</h1>
+                        <p class="text-medical-100 text-xs sm:text-sm">دراسة تفاعلية لتطوير جودة الرعاية الصحية وسلامة المرضى الأطفال</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3" id="print-btn-container">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm w-fit">
+                        <i class="fa-solid fa-calendar-check text-teal-300"></i>
+                        <span>تقرير استراتيجي - إصدار 2026</span>
+                    </div>
+                    <button onclick="printFullReport()" class="flex items-center gap-2 bg-white text-medical-900 hover:bg-medical-50 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-md transition-all cursor-pointer">
+                        <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                        <span>طباعة / حفظ PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-[88px] md:top-[80px] z-40 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-2 space-x-reverse py-3 min-w-max">
+                <button onclick="switchTab('overview')" id="btn-overview" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all bg-medical-600 text-white shadow-md">
+                    <i class="fa-solid fa-chart-pie"></i> نظرة عامة
+                </button>
+                <button onclick="switchTab('challenges')" id="btn-challenges" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-triangle-exclamation"></i> التحديات الراهنة
+                </button>
+                <button onclick="switchTab('strategies')" id="btn-strategies" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-lightbulb"></i> استراتيجيات التحسين
+                </button>
+                <button onclick="switchTab('kpis')" id="btn-kpis" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-chart-line"></i> مؤشرات الأداء (KPIs)
+                </button>
+                <button onclick="switchTab('actionplan')" id="btn-actionplan" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-list-check"></i> خطة العمل التفاعلية
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- TAB 1: Overview -->
+        <section id="tab-overview" class="tab-content active">
+            <!-- Hero Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-slate-500 text-sm font-semibold">نسبة التمريض للمرضى</span>
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <i class="fa-solid fa-user-nurse text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-slate-800">1 : 6</div>
+                    <p class="text-xs text-rose-500 mt-2 font-semibold"><i class="fa-solid fa-arrow-up"></i> المستهدف العالمي (1 : 3) في العناية</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-slate-500 text-sm font-semibold">معدل رضا أولياء الأمور</span>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i class="fa-solid fa-face-smile text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-slate-800">74%</div>
+                    <p class="text-xs text-emerald-600 mt-2 font-semibold"><i class="fa-solid fa-bullseye"></i> المستهدف خلال عام: 90%</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-slate-500 text-sm font-semibold">معدل الأخطاء الدوائية</span>
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i class="fa-solid fa-pills text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-slate-800">2.4%</div>
+                    <p class="text-xs text-amber-600 mt-2 font-semibold"><i class="fa-solid fa-arrow-down"></i> المستهدف تقليله إلى أقل من 0.5%</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-slate-500 text-sm font-semibold">ساعات التدريب السنوية</span>
+                        <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                            <i class="fa-solid fa-graduation-cap text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-slate-800">18 ساعة</div>
+                    <p class="text-xs text-purple-600 mt-2 font-semibold"><i class="fa-solid fa-arrow-trend-up"></i> المستهدف لكل ممرض: 40 ساعة</p>
+                </div>
+            </div>
+
+            <!-- Introduction & Objectives -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-100">
+                    <h2 class="text-xl font-bold text-medical-900 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-book-medical text-medical-600"></i>
+                        مقدمة البحث وأهميته
+                    </h2>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        يُعد <strong>مستشفى أطفال مصر</strong> من أهم الصروح الطبية المتخصصة في تقديم الرعاية الصحية للأطفال في جمهورية مصر العربية، حيث يستقبل آلاف الحالات يومياً في أقسام الطوارئ، العناية المركزة، والحضانات. ويمثل <strong>الطاقم التمريضي</strong> العمود الفقري لهذه المنظومة، إذ يقضي الممرضون الوقت الأطول في التواصل المباشر مع الأطفال وأسرهم.
+                    </p>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        يهدف هذا البحث التفاعلي إلى تحليل الوضع الراهن للأداء التمريضي، ورصد التحديات التشغيلية والنفسية والمهنية، وتقديم خارطة طريق عملية مدعومة بمؤشرات أداء قابلة للقياس لرفع جودة الرعاية، تقليل الأخطاء الطبية، وتحسين بيئة العمل للتمريض.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-medical-50 p-4 rounded-xl border border-medical-100">
+                            <h3 class="font-bold text-medical-800 text-sm mb-1">الهدف الاستراتيجي الأول</h3>
+                            <p class="text-xs text-slate-600">تحقيق أعلى معايير سلامة المرضى الأطفال ومكافحة العدوى داخل المستشفى.</p>
+                        </div>
+                        <div class="bg-teal-50 p-4 rounded-xl border border-teal-100">
+                            <h3 class="font-bold text-teal-800 text-sm mb-1">الهدف الاستراتيجي الثاني</h3>
+                            <p class="text-xs text-slate-600">الحد من الاحتراق الوظيفي (Burnout) ورفع معدل استبقاء الكفاءات التمريضية.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Research Methodology Card -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                    <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-microscope text-teal-600"></i>
+                        منهجية الدراسة
+                    </h2>
+                    <ul class="space-y-4 text-sm">
+                        <li class="flex items-start gap-3">
+                            <div class="w-7 h-7 rounded-full bg-medical-100 text-medical-700 flex items-center justify-center shrink-0 font-bold text-xs">1</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">الملاحظة المباشرة</h4>
+                                <p class="text-slate-500 text-xs">تقييم إجراءات التسليم والتسلم (Handover) وإعطاء الدواء.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-7 h-7 rounded-full bg-medical-100 text-medical-700 flex items-center justify-center shrink-0 font-bold text-xs">2</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">استبيانات الأداء والرضا</h4>
+                                <p class="text-slate-500 text-xs">قياس رضا طاقم التمريض وأسر الأطفال عن جودة الخدمة.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-7 h-7 rounded-full bg-medical-100 text-medical-700 flex items-center justify-center shrink-0 font-bold text-xs">3</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">تحليل مؤشرات الجودة</h4>
+                                <p class="text-slate-500 text-xs">مراجعة تقارير الحوادث العارضة ومعدلات العدوى المكتسبة.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-7 h-7 rounded-full bg-medical-100 text-medical-700 flex items-center justify-center shrink-0 font-bold text-xs">4</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">المقارنة المرجعية (Benchmarking)</h4>
+                                <p class="text-slate-500 text-xs">مقارنة المعايير مع المعايير العالمية لتمريض الأطفال (SPN).</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: Challenges -->
+        <section id="tab-challenges" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">أبرز التحديات التي تواجه الأداء التمريضي</h2>
+                <p class="text-slate-500 text-sm">تحليل لأهم العوائق اليومية التي تؤثر على جودة الرعاية التمريضية في مستشفى أطفال مصر.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Challenge 1 -->
+                <div class="bg-white rounded-2xl p-6 border-t-4 border-rose-500 shadow-sm hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-users-slash text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-800 mb-2">عجز الكوادر وضغط العمل</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        ارتفاع أعداد الأطفال المرضى مقارنة بعدد الممرضين المتاحين، مما يؤدي إلى إرهاق بدني ونفسي وزيادة احتمالية الأخطاء غير المقصودة.
+                    </p>
+                    <span class="inline-block px-3 py-1 bg-rose-50 text-rose-700 text-xs font-bold rounded-full">أولوية قصوى</span>
+                </div>
+
+                <!-- Challenge 2 -->
+                <div class="bg-white rounded-2xl p-6 border-t-4 border-amber-500 shadow-sm hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-file-signature text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-800 mb-2">عبء التوثيق الورقي</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        يستغرق التوثيق الورقي المتكرر نحو 30-35% من وقت الممرض، وهو وقت يُقتطع من الرعاية السريرية المباشرة للطفل وتهدئة أسرته.
+                    </p>
+                    <span class="inline-block px-3 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-full">تحدي تقني</span>
+                </div>
+
+                <!-- Challenge 3 -->
+                <div class="bg-white rounded-2xl p-6 border-t-4 border-indigo-500 shadow-sm hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-brain text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-800 mb-2">الاحتراق الوظيفي (Burnout)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        التعامل اليومي مع الحالات الحرجة للأطفال وضغط الأهل النفسي يرفع من معدلات التوتر الوظيفي ويدفع بعض الكفاءات لترك العمل.
+                    </p>
+                    <span class="inline-block px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-full">صحة مهنية</span>
+                </div>
+
+                <!-- Challenge 4 -->
+                <div class="bg-white rounded-2xl p-6 border-t-4 border-sky-500 shadow-sm hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-chalkboard-user text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-800 mb-2">فجوة التدريب التخصصي</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        الحاجة إلى برامج تدريب مستمرة وعملية حول حسابات جرعات أدوية الأطفال الدقيقة، والإنعاش القلبي الرئوي المتقدم للأطفال (PALS).
+                    </p>
+                    <span class="inline-block px-3 py-1 bg-sky-50 text-sky-700 text-xs font-bold rounded-full">تطوير مهني</span>
+                </div>
+
+                <!-- Challenge 5 -->
+                <div class="bg-white rounded-2xl p-6 border-t-4 border-teal-500 shadow-sm hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-comments text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-800 mb-2">التواصل مع أسر المرضى</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        صعوبة نقل المعلومات الطبية لأولياء الأمور القلقين في بيئة الطوارئ المزدحمة، مما قد يسبب سوء فهم أو توترات.
+                    </p>
+                    <span class="inline-block px-3 py-1 bg-teal-50 text-teal-700 text-xs font-bold rounded-full">مهارات تواصل</span>
+                </div>
+
+                <!-- Challenge 6 -->
+                <div class="bg-white rounded-2xl p-6 border-t-4 border-slate-500 shadow-sm hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-shield-virus text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-800 mb-2">تحديات مكافحة العدوى</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        ضغط العمل المتواصل أحياناً يؤدي إلى عدم الالتزام الكامل ببروتوكولات غسل الأيدي واستخدام مهمات الوقاية الشخصية.
+                    </p>
+                    <span class="inline-block px-3 py-1 bg-slate-100 text-slate-700 text-xs font-bold rounded-full">سلامة المرضى</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Strategies -->
+        <section id="tab-strategies" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">الاستراتيجيات المقترحة لتحسين الأداء</h2>
+                <p class="text-slate-500 text-sm">انقر على كل استراتيجية لاستعراض التفاصيل وآلية التطبيق المقترحة في المستشفى.</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Accordion 1 -->
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                    <button onclick="toggleAccordion('acc1')" class="w-full px-6 py-5 flex items-center justify-between text-right hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-medical-100 text-medical-700 flex items-center justify-center font-bold">1</div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base sm:text-lg">التحول الرقمي وتطبيق السجل التمريضي الإلكتروني (EHR)</h3>
+                                <p class="text-xs text-slate-500">تقليل وقت التوثيق الورقي ورفع دقة صرف الدواء</p>
+                            </div>
+                        </div>
+                        <i id="icon-acc1" class="fa-solid fa-chevron-down text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="acc1" class="hidden px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50/50 text-sm text-slate-600 leading-relaxed">
+                        <ul class="list-disc list-inside space-y-2">
+                            <li>استبدال السجلات الورقية بنظام إلكتروني مبسط يعمل عبر الأجهزة اللوحية (Tablets) عند سرير المريض.</li>
+                            <li>تفعيل نظام <strong>الباركود (Barcode)</strong> للتحقق من هوية الطفل والجرعة الدوائية الصحيحة قبل إعطائها.</li>
+                            <li>النتيجة المتوقعة: توفير ما يقرب من <strong>ساعتين يومياً</strong> لكل ممرض للتركيز على الرعاية المباشرة.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Accordion 2 -->
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                    <button onclick="toggleAccordion('acc2')" class="w-full px-6 py-5 flex items-center justify-between text-right hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold">2</div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base sm:text-lg">توحيد بروتوكولات التسليم والتسلم (SBAR)</h3>
+                                <p class="text-xs text-slate-500">ضمان انتقال المعلومات السريرية بدقة بين النوبات</p>
+                            </div>
+                        </div>
+                        <i id="icon-acc2" class="fa-solid fa-chevron-down text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="acc2" class="hidden px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50/50 text-sm text-slate-600 leading-relaxed">
+                        <ul class="list-disc list-inside space-y-2">
+                            <li>تطبيق أداة التواصل القياسية <strong>SBAR</strong> (الوضع، الخلفية، التقييم، التوصية) أثناء تغيير النوبات.</li>
+                            <li>إجراء التسليم بجوار سرير الطفل (Bedside Handover) بمشاركة ولي الأمر مما يزيد من الثقة والشفافية.</li>
+                            <li>النتيجة المتوقعة: تقليل الأخطاء الناتجة عن فقدان المعلومات بنسبة <strong>60%</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Accordion 3 -->
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                    <button onclick="toggleAccordion('acc3')" class="w-full px-6 py-5 flex items-center justify-between text-right hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center font-bold">3</div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base sm:text-lg">برامج التعليم الطبي المستمر والمحاكاة السريرية</h3>
+                                <p class="text-xs text-slate-500">رفع الكفاءة العملية في التعامل مع طوارئ الأطفال</p>
+                            </div>
+                        </div>
+                        <i id="icon-acc3" class="fa-solid fa-chevron-down text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="acc3" class="hidden px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50/50 text-sm text-slate-600 leading-relaxed">
+                        <ul class="list-disc list-inside space-y-2">
+                            <li>إنشاء وحدة محاكاة مصغرة داخل المستشفى للتدريب على الإنعاش القلبي للأطفال وتركيب الكانيولا في الأوردة الدقيقة.</li>
+                            <li>إلزامية حضور ورش عمل ربع سنوية حول حسابات الجرعات الدوائية الدقيقة حسب وزن الطفل.</li>
+                            <li>تطبيق نظام "المرشد التمريضي" (Preceptorship) لدمج الممرضين الجدد بأمان.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Accordion 4 -->
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                    <button onclick="toggleAccordion('acc4')" class="w-full px-6 py-5 flex items-center justify-between text-right hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">4</div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base sm:text-lg">تحسين بيئة العمل ودعم الصحة النفسية للتمريض</h3>
+                                <p class="text-xs text-slate-500">الحد من الاحتراق الوظيفي وتحفيز الكفاءات</p>
+                            </div>
+                        </div>
+                        <i id="icon-acc4" class="fa-solid fa-chevron-down text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="acc4" class="hidden px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50/50 text-sm text-slate-600 leading-relaxed">
+                        <ul class="list-disc list-inside space-y-2">
+                            <li>إعادة جدولة النوبات بطريقة عادلة ومرنة مع ضمان فترات راحة فعلية أثناء العمل.</li>
+                            <li>إطلاق مبادرة "ممرض الشهر المتميز" وتقديم حوافز معنوية ومادية مرتبطة بجودة الأداء.</li>
+                            <li>توفير جلسات دعم نفسي دورية للطاقم العامل في أقسام العناية المركزة والطوارئ.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: KPIs Charts -->
+        <section id="tab-kpis" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">لوحة مؤشرات الأداء التفاعلية (الوضع الحالي مقابل المستهدف)</h2>
+                <p class="text-slate-500 text-sm">رسوم بيانية توضح الأثر المتوقع لتنفيذ استراتيجيات التحسين خلال 12 شهراً.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Chart 1: Comparison Bar Chart -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-4 text-center">مقارنة مؤشرات الجودة الرئيسية (%)</h3>
+                    <div class="relative h-72 w-full">
+                        <canvas id="kpiComparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Trend Line Chart -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-4 text-center">المسار المتوقع لانخفاض الأخطاء الدوائية (%)</h3>
+                    <div class="relative h-72 w-full">
+                        <canvas id="errorTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: Interactive Action Plan -->
+        <section id="tab-actionplan" class="tab-content">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">خطة العمل التنفيذية التفاعلية</h2>
+                        <p class="text-slate-500 text-sm mt-1">يمكنك تحديد المهام المنجزة لمتابعة نسبة التقدم في خطة التطوير.</p>
+                    </div>
+                    <div class="bg-medical-50 px-5 py-3 rounded-xl border border-medical-100 text-center min-w-[140px]">
+                        <span class="text-xs font-bold text-medical-700 block">نسبة الإنجاز</span>
+                        <span id="progress-text" class="text-2xl font-extrabold text-medical-800">0%</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 rounded-full h-3 mb-8 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-l from-medical-500 to-teal-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Checklist Items -->
+                <div class="space-y-3" id="checklist-container">
+                    <label class="flex items-start gap-4 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" onchange="updateProgress()" class="task-checkbox w-5 h-5 mt-0.5 accent-medical-600 rounded">
+                        <div class="flex-1">
+                            <span class="font-bold text-slate-800 block text-sm sm:text-base">تشكيل لجنة جودة الأداء التمريضي</span>
+                            <span class="text-xs text-slate-500">المرحلة الأولى (الشهر 1) • المسؤول: إدارة التمريض والجودة</span>
+                        </div>
+                        <span class="px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg shrink-0">قصير المدى</span>
+                    </label>
+
+                    <label class="flex items-start gap-4 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" onchange="updateProgress()" class="task-checkbox w-5 h-5 mt-0.5 accent-medical-600 rounded">
+                        <div class="flex-1">
+                            <span class="font-bold text-slate-800 block text-sm sm:text-base">تطبيق بروتوكول التسليم والتسلم الموحد (SBAR)</span>
+                            <span class="text-xs text-slate-500">المرحلة الأولى (الشهر 2) • المسؤول: رؤساء الأقسام التمريضية</span>
+                        </div>
+                        <span class="px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg shrink-0">قصير المدى</span>
+                    </label>
+
+                    <label class="flex items-start gap-4 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" onchange="updateProgress()" class="task-checkbox w-5 h-5 mt-0.5 accent-medical-600 rounded">
+                        <div class="flex-1">
+                            <span class="font-bold text-slate-800 block text-sm sm:text-base">إطلاق دورات تدريبية إلزامية في الإنعاش القلبي للأطفال (PALS)</span>
+                            <span class="text-xs text-slate-500">المرحلة الثانية (الشهر 3 - 6) • المسؤول: وحدة التعليم المستمر</span>
+                        </div>
+                        <span class="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-lg shrink-0">متوسط المدى</span>
+                    </label>
+
+                    <label class="flex items-start gap-4 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" onchange="updateProgress()" class="task-checkbox w-5 h-5 mt-0.5 accent-medical-600 rounded">
+                        <div class="flex-1">
+                            <span class="font-bold text-slate-800 block text-sm sm:text-base">تفعيل نظام الباركود لصرف الأدوية في أقسام العناية المركزة</span>
+                            <span class="text-xs text-slate-500">المرحلة الثانية (الشهر 4 - 8) • المسؤول: تكنولوجيا المعلومات والصيدلية الإكلينيكية</span>
+                        </div>
+                        <span class="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-lg shrink-0">متوسط المدى</span>
+                    </label>
+
+                    <label class="flex items-start gap-4 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" onchange="updateProgress()" class="task-checkbox w-5 h-5 mt-0.5 accent-medical-600 rounded">
+                        <div class="flex-1">
+                            <span class="font-bold text-slate-800 block text-sm sm:text-base">التحول الكامل للسجل التمريضي الإلكتروني (EHR) بجميع الأقسام</span>
+                            <span class="text-xs text-slate-500">المرحلة الثالثة (الشهر 9 - 12) • المسؤول: الإدارة العليا للمستشفى</span>
+                        </div>
+                        <span class="px-2.5 py-1 bg-purple-50 text-purple-700 text-xs font-bold rounded-lg shrink-0">طويل المدى</span>
+                    </label>
+
+                    <label class="flex items-start gap-4 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                        <input type="checkbox" onchange="updateProgress()" class="task-checkbox w-5 h-5 mt-0.5 accent-medical-600 rounded">
+                        <div class="flex-1">
+                            <span class="font-bold text-slate-800 block text-sm sm:text-base">قياس الأثر السنوي ومقارنة رضا أولياء الأمور والتمريض</span>
+                            <span class="text-xs text-slate-500">المرحلة الثالثة (الشهر 12) • المسؤول: وحدة الجودة والأبحاث</span>
+                        </div>
+                        <span class="px-2.5 py-1 bg-purple-50 text-purple-700 text-xs font-bold rounded-lg shrink-0">تقييم شامل</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-6 mt-12 text-xs">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-semibold text-slate-300 mb-1">بحث تفاعلي: تطوير وتحسين الأداء التمريضي في مستشفى أطفال مصر</p>
+            <p>تم تصميم هذا العرض التفاعلي لدعم قرارات الجودة وتحسين سلامة المرضى الأطفال &copy; 2026</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Tab Switching Functionality
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Reset all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-medical-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            // Show selected content
+            document.getElementById('tab-' + tabId).classList.add('active');
+            // Highlight active button
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-medical-600', 'text-white', 'shadow-md');
+
+            // Render charts only when KPIs tab is opened for crisp responsiveness
+            if (tabId === 'kpis' && !window.chartsRendered) {
+                initCharts();
+                window.chartsRendered = true;
+            }
+        }
+
+        // Accordion Toggle Functionality
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                content.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // Interactive Checklist Progress Calculator
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('.task-checkbox');
+            const total = checkboxes.length;
+            let checked = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) checked++;
+            });
+            const percentage = Math.round((checked / total) * 100);
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('progress-text').textContent = percentage + '%';
+        }
+
+        // Initialize Chart.js Visualizations
+        function initCharts() {
+            Chart.defaults.font.family = "'Cairo', sans-serif";
+            Chart.defaults.color = '#475569';
+
+            // 1. Comparison Bar Chart
+            const ctx1 = document.getElementById('kpiComparisonChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['رضا أولياء الأمور', 'الالتزام بغسل الأيدي', 'دقة التسليم (SBAR)', 'رضا الطاقم التمريضي'],
+                    datasets: [
+                        {
+                            label: 'الوضع الحالي (%)',
+                            data: [74, 62, 58, 55],
+                            backgroundColor: '#94a3b8',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'المستهدف بعد التحسين (%)',
+                            data: [90, 95, 92, 85],
+                            backgroundColor: '#0284c7',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+
+            // 2. Error Reduction Line Chart
+            const ctx2 = document.getElementById('errorTrendChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: ['الشهر 1', 'الشهر 3', 'الشهر 6', 'الشهر 9', 'الشهر 12'],
+                    datasets: [{
+                        label: 'معدل الأخطاء الدوائية (%)',
+                        data: [2.4, 1.9, 1.2, 0.7, 0.4],
+                        borderColor: '#14b8a6',
+                        backgroundColor: 'rgba(20, 184, 166, 0.15)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#0f766e'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 3 }
+                    }
+                }
+            });
+        }
+
+        // Print / Export full report as PDF
+        function printFullReport() {
+            // Ensure charts are rendered before printing
+            if (!window.chartsRendered) {
+                initCharts();
+                window.chartsRendered = true;
+            }
+            // Brief delay to allow charts to draw smoothly
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+    </script>
+</body>
+</html>
